@@ -103,7 +103,7 @@ let THEME = LS.get('gek-theme', 'auto');
 const t = (k, o) => { let s = W[L][k] ?? W.uz[k] ?? k; if (o) for (const x in o) s = s.split('{' + x + '}').join(o[x]); return s; };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (n) => Math.round(n).toLocaleString('ru-RU').replace(/ |,/g, ' ');
-const mln = (n) => (Math.round(n / 1e5) / 10).toLocaleString(L === 'en' ? 'en-US' : 'ru-RU') + ' ' + t('mln');
+const mln = (n) => !Math.round(n / 1e5) ? '0' : (Math.round(n / 1e5) / 10).toLocaleString(L === 'en' ? 'en-US' : 'ru-RU') + ' ' + t('mln');
 const $ = (s) => document.querySelector(s);
 function applyTheme() { const r = document.documentElement; if (THEME === 'auto') delete r.dataset.theme; else r.dataset.theme = THEME; }
 applyTheme();

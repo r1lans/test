@@ -45,6 +45,7 @@ function receiptModal(pid) {
   <div class="bar noprint" style="justify-content:flex-end">${canEdit() ? `<button class="btn" data-delpay="${p.id}" style="color:var(--brick-ink)">${t('delPay')}</button>` : ''}<button class="btn p" data-print>${t('print')}</button></div>`);
 }
 function remindModal(pairs) {
+  if (!pairs.length) { toast(t('noDebts')); return; }
   const items = pairs.map(([sid, gid]) => ({ s: S(sid), text: t('remindText', { n: S(sid).name, m: monthName(MONTH).toLowerCase(), s: fmt(Math.max(0, fee(sid, gid) - paidFor(sid, gid, MONTH))) }) }));
   modal(pairs.length > 1 ? t('remindSent', { n: pairs.length }) : t('remind'), `<p class="demo">${t('sendHint')}</p><div style="display:grid;gap:8px;max-height:56vh;overflow:auto">${items.slice(0, 60).map((x) => `<div class="msg">${esc(x.text)}<small>${esc(x.s.name)} · ${esc(x.s.pphone || '—')}</small>${sendBtns(x.s.pphone, x.text)}</div>`).join('')}</div>
   ${items.length > 1 ? `<div class="bar" style="justify-content:flex-end"><button class="btn" id="cpy">${t('copy')}: ${items.length}</button></div>` : ''}`, (m) => { const c = m.querySelector('#cpy'); if (c) c.addEventListener('click', () => copyText(items.map((x) => x.s.pphone + '\n' + x.text).join('\n\n'))); });
@@ -171,7 +172,7 @@ function importModal(tab) {
   const pool = D.groups.filter((g) => /ielts/i.test(cName(g.course))).flatMap((g) => g.ids).filter((sid) => S(sid));
   const ex = (pool.length ? pool : live().map((s) => s.id)).slice(0, 4).map((sid, i) => S(sid).name + '; ' + [7, 6.5, 6, 6.5].map((v) => (v - i * .5).toFixed(1)).join('; ')).join('\n');
   modal(t('importM'), `<div class="seg" style="justify-self:start"><button class="${tab === 'file' ? 'on' : ''}" data-imp="file">${t('fromFile')}</button><button class="${tab === 'site' ? 'on' : ''}" data-imp="site">${t('fromSite')}</button></div>
-  ${tab === 'file' ? `<form id="impF" style="display:grid;gap:12px"><div class="bar" style="flex-wrap:nowrap"><div class="f grow"><label for="iType">${t('mType')}</label><select id="iType"><option>IELTS</option><option>CEFR</option></select></div><div class="f grow"><label for="iDate">${t('mDate')}</label><input id="iDate" type="date" value="${TODAY_ISO}"></div></div>
+  ${tab === 'file' ? `<form id="impF" style="display:grid;gap:12px"><div class="bar"><div class="f grow"><label for="iType">${t('mType')}</label><select id="iType"><option>IELTS</option><option>CEFR</option></select></div><div class="f grow"><label for="iDate">${t('mDate')}</label><input id="iDate" type="date" value="${TODAY_ISO}"></div></div>
   <div class="f"><label for="iData">${t('pasteHint')}</label><textarea id="iData">${esc(ex)}</textarea></div>
   <div class="bar" style="justify-content:flex-end"><button type="button" class="btn" data-close>${t('cancel')}</button><button class="btn p">${t('importBtn')}</button></div></form>`
   : `<div class="f"><label for="iUrl">${t('siteUrl')}</label><input id="iUrl" type="url" placeholder="https://mock.globaleducation.uz"></div><p class="sub" style="margin:0">${t('siteNote')}</p>
@@ -183,7 +184,8 @@ function importModal(tab) {
       m.querySelector('#iData').value.split(/\n+/).map((l) => l.trim()).filter(Boolean).forEach((line) => {
         const p = line.split(/\t|;|,(?!\d)/).map((x) => x.trim()).filter((x) => x !== '');
         const nm = p[0], nums = p.slice(1).map((x) => parseFloat(x.replace(',', '.'))).filter((x) => !isNaN(x));
-        const st = D.students.find((s) => s.name.toLowerCase() === (nm || '').toLowerCase());
+        const nk = (x) => String(x || '').toLowerCase().replace(/[ʻ'’`‘ʼ]/g, '‘').replace(/\s+/g, ' ').trim();
+        const st = D.students.find((s) => nk(s.name) === nk(nm));
         if (!st) { miss.push(nm); return; }
         if (type === 'IELTS' && nums.length >= 4) { const sk = nums.slice(0, 4).map(half); rows.push({ sid: st.id, sk, ov: overall(sk) }); }
         else if (type === 'CEFR' && nums.length >= 1) { const sc = Math.max(0, Math.min(75, Math.round(nums[0]))); rows.push({ sid: st.id, sc, lv: cefr(sc) }); }

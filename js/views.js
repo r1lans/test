@@ -24,7 +24,7 @@ V.home = () => {
   <div class="grid2">
     <div class="panel"><h2>${t('debtors')}</h2><div class="list">${top.length ? '' : `<p class="empty">${t('emptyAll')}</p>`}${top.map((x) => `<div class="row">${avatar(x.s.name)}<span class="grow"><b>${esc(x.s.name)}</b><small>${esc(x.g.name)}</small></span><b class="num">${fmt(x.left)}</b><button class="btn sm" data-remind="${x.s.id}|${x.g.id}">${t('remind')}</button></div>`).join('')}</div></div>
     <div class="panel"><h2>${t('lastMock')}${lm ? `<small>${lm.type} · ${dayName(lm.date)}</small>` : ''}</h2>${lm ? mockSummary(lm) : `<p class="empty">${t('emptyAll')}</p>`}<a class="btn" href="#mocks" style="margin-top:12px;text-decoration:none;color:inherit">${t('mocks')} →</a></div></div>
-  <div class="panel"><h2>${t('newLeads')}</h2><div class="list">${fresh.length ? '' : `<p class="empty">${t('emptyAll')}</p>`}${fresh.map((l) => `<div class="row">${avatar(l.name)}<span class="grow"><b>${esc(l.name)}</b><small>${esc(cName(l.course))} · ${esc(l.source)}</small></span><span class="tag t-n">${l.ago ? l.ago + ' ' + t('daysAgo') : t('todayW')}</span></div>`).join('')}</div></div>
+  <div class="panel"><h2>${t('newLeads')}</h2><div class="list">${fresh.length ? '' : `<p class="empty">${t('emptyAll')}</p>`}${fresh.map((l) => `<div class="row">${avatar(l.name)}<span class="grow"><b>${esc(l.name)}</b><small>${esc(cName(l.course))} · ${esc(l.source)}</small></span><span class="tag t-n">${l.ago ? (l.ago === 1 ? t('yesterday') : pl(l.ago, 'daysAgo')) : t('todayW')}</span></div>`).join('')}</div></div>
   ${demoNote()}`;
 };
 const demoNote = () => D.mode === 'demo' ? `<p class="demo">${t('demoNote')}</p>` : '';
@@ -38,11 +38,11 @@ function mockSummary(m) {
   if (m.type === 'IELTS') {
     const avg = rows.reduce((a, r) => a + r.ov, 0) / (rows.length || 1), hi = rows.filter((r) => r.ov >= 6.5).length;
     const best = [...rows].sort((a, b) => b.ov - a.ov).slice(0, 3);
-    return `<div class="bar" style="gap:18px"><div><b style="font-size:34px;font-weight:800">${avg.toFixed(1)}</b><span class="muted">${t('avg')} · ${rows.length} ${t('participants')}</span></div><div><b style="font-size:34px;font-weight:800">${hi}</b><span class="muted">6.5+</span></div></div>
+    return `<div class="bar" style="gap:18px"><div><b style="font-size:34px;font-weight:800">${avg.toFixed(1)}</b><span class="muted">${t('avg')} · ${pl(rows.length, 'participants')}</span></div><div><b style="font-size:34px;font-weight:800">${hi}</b><span class="muted">6.5+</span></div></div>
     <div class="list" style="margin-top:8px">${best.map((r) => `<div class="row">${avatar(S(r.sid).name)}<span class="grow"><b>${esc(S(r.sid).name)}</b></span><span class="${bandCls(r.ov)}">${r.ov.toFixed(1)}</span></div>`).join('')}</div>`;
   }
   const by = {}; rows.forEach((r) => { by[r.lv] = (by[r.lv] || 0) + 1; });
-  return `<div class="bar" style="gap:8px">${['C1', 'B2', 'B1', 'A2'].map((lv) => `<span class="tag ${lv === 'C1' || lv === 'B2' ? 't-ok' : lv === 'B1' ? 't-blue' : 't-n'}" style="font-size:15px;padding:6px 12px">${lv}: ${by[lv] || 0}</span>`).join('')}</div><p class="muted" style="margin:8px 0 0">${rows.length} ${t('participants')}</p>`;
+  return `<div class="bar" style="gap:8px">${['C1', 'B2', 'B1', 'A2'].map((lv) => `<span class="tag ${lv === 'C1' || lv === 'B2' ? 't-ok' : lv === 'B1' ? 't-blue' : 't-n'}" style="font-size:15px;padding:6px 12px">${lv}: ${by[lv] || 0}</span>`).join('')}</div><p class="muted" style="margin:8px 0 0">${pl(rows.length, 'participants')}</p>`;
 }
 function drawIncome() {
   const box = $('#incFig'); if (!box) return;
@@ -95,7 +95,7 @@ V.journal = () => {
   }
   const dateChips = `<div class="chips">${dates.map((ds) => { const d = new Date(ds + 'T12:00'); const has = !!D.att[g.id + '|' + ds]; return `<button class="chip ${ds === J.d ? 'on' : ''}" data-jd="${ds}" ${ds > TODAY_ISO ? 'disabled' : ''}>${t('week')[wd(d)]} ${d.getDate()}${has ? ' ✓' : ''}</button>`; }).join('')}</div>`;
   if (J.step === 'att') {
-    return head + dateChips + `<div class="panel"><div class="bar" style="margin-bottom:6px"><h2 style="margin:0;flex:1">${t('lesson')} · ${dayName(J.d)}<small>${ids.length} ${t('studentsN')}</small></h2><button class="btn sm" id="allHere">${t('allHere')}</button></div>
+    return head + dateChips + `<div class="panel"><div class="bar" style="margin-bottom:6px"><h2 style="margin:0;flex:1">${t('lesson')} · ${dayName(J.d)}<small>${pl(ids.length, 'studentsN')}</small></h2><button class="btn sm" id="allHere">${t('allHere')}</button></div>
     <div class="sum"><span class="tag t-ok">${t('present')}: ${cnt(dr.a, 'p')}</span><span class="tag t-warn">${t('late')}: ${cnt(dr.a, 'l')}</span><span class="tag t-bad">${t('absent')}: ${cnt(dr.a, 'a')}</span>${ids.length - cnt(dr.a, 'p') - cnt(dr.a, 'l') - cnt(dr.a, 'a') ? `<span class="tag t-n">${t('notMarked')}: ${ids.length - cnt(dr.a, 'p') - cnt(dr.a, 'l') - cnt(dr.a, 'a')}</span>` : ''}</div>
     ${ids.map((sid) => { const s = S(sid), a = dr.a[sid];
       return `<div class="mark"><div class="who">${avatar(s.name)}<div><b>${esc(s.name)}</b><span class="muted">${t('attendance')} ${stAtt(sid)}%${debtOf(sid) ? ' · <span style="color:var(--brick-ink)">' + t('unpaid').toLowerCase() + '</span>' : ''}</span></div></div>
@@ -103,7 +103,7 @@ V.journal = () => {
     <div class="bar" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-step="hw">${t('next')} →</button><button class="btn p" id="saveJ">${t('save')}</button></div></div>`;
   }
   const came = ids.filter((sid) => dr.a[sid] !== 'a'), away = ids.filter((sid) => dr.a[sid] === 'a');
-  return head + dateChips + `<div class="panel"><div class="bar" style="margin-bottom:6px"><h2 style="margin:0;flex:1">${t('stepHw')} · ${dayName(J.d)}<small>${came.length} ${t('studentsN')}</small></h2><button class="btn sm" id="allDone">${t('allDone')}</button></div>
+  return head + dateChips + `<div class="panel"><div class="bar" style="margin-bottom:6px"><h2 style="margin:0;flex:1">${t('stepHw')} · ${dayName(J.d)}<small>${pl(came.length, 'studentsN')}</small></h2><button class="btn sm" id="allDone">${t('allDone')}</button></div>
   <div class="sum"><span class="tag t-ok">${t('hwY')}: ${cnt(dr.h, 'y')}</span><span class="tag t-bad">${t('hwN')}: ${came.filter((sid) => dr.h[sid] === 'n').length}</span>${came.filter((sid) => !dr.h[sid]).length ? `<span class="tag t-n">${t('notMarked')}: ${came.filter((sid) => !dr.h[sid]).length}</span>` : ''}</div>
   ${came.map((sid) => { const s = S(sid), h = dr.h[sid];
     return `<div class="mark"><div class="who">${avatar(s.name)}<div><b>${esc(s.name)}</b><span class="muted">${t('homework')} ${stHw(sid)}% ${t('hwDone')}</span></div></div>
@@ -136,8 +136,8 @@ V.mocks = () => {
   const sorted = [...rows].sort((a, b) => isI ? b.ov - a.ov : b.sc - a.sc);
   return `${head}
   <div class="mocks">${ms.map((x) => { const rr = x.rows.filter((r) => mySid(r.sid)), a = x.type === 'IELTS' ? (rr.reduce((s, r) => s + r.ov, 0) / (rr.length || 1)).toFixed(1) : (rr.reduce((s, r) => s + r.sc, 0) / (rr.length || 1)).toFixed(0);
-    return `<button class="mcard ${x.id === MS ? 'on' : ''}" data-ms="${x.id}"><span class="bar"><span class="tag ${x.type === 'IELTS' ? 't-bad' : 't-blue'}">${x.type}</span><span class="muted">${dayName(x.date)}</span></span><b class="big">${a}</b><span class="muted">${t('avg')} · ${rr.length} ${t('participants')}</span></button>`; }).join('')}</div>
-  <div class="panel"><h2>${m.type} · ${dayName(m.date)}<small>${rows.length} ${t('participants')}</small></h2><div class="scroll"><table class="stack"><thead><tr><th>${t('name')}</th><th>${t('group')}</th>${isI ? '<th class="num">L</th><th class="num">R</th><th class="num">W</th><th class="num">S</th><th class="num">' + t('overall') + '</th>' : '<th class="num">' + t('score') + ' /75</th><th class="num">' + t('level') + '</th>'}<th class="num">${t('change')}</th></tr></thead><tbody>
+    return `<button class="mcard ${x.id === MS ? 'on' : ''}" data-ms="${x.id}"><span class="bar"><span class="tag ${x.type === 'IELTS' ? 't-bad' : 't-blue'}">${x.type}</span><span class="muted">${dayName(x.date)}</span></span><b class="big">${a}</b><span class="muted">${t('avg')} · ${pl(rr.length, 'participants')}</span></button>`; }).join('')}</div>
+  <div class="panel"><h2>${m.type} · ${dayName(m.date)}<small>${pl(rows.length, 'participants')}</small></h2><div class="scroll"><table class="stack"><thead><tr><th>${t('name')}</th><th>${t('group')}</th>${isI ? '<th class="num">L</th><th class="num">R</th><th class="num">W</th><th class="num">S</th><th class="num">' + t('overall') + '</th>' : '<th class="num">' + t('score') + ' /75</th><th class="num">' + t('level') + '</th>'}<th class="num">${t('change')}</th></tr></thead><tbody>
   ${sorted.map((r) => { const s = S(r.sid), p = prevOf(r.sid), d = p ? (isI ? r.ov - p.ov : r.sc - p.sc) : null;
     return `<tr class="click" data-st="${s.id}"><td data-l="${t('name')}"><span class="who">${avatar(s.name)}<b>${esc(s.name)}</b></span></td><td data-l="${t('group')}">${esc(gName(s.groups[0]))}</td>
     ${isI ? r.sk.map((v, i) => `<td class="num" data-l="${'LRWS'[i]}">${v.toFixed(1)}</td>`).join('') + `<td class="num" data-l="${t('overall')}"><span class="${bandCls(r.ov)}">${r.ov.toFixed(1)}</span></td>` : `<td class="num" data-l="${t('score')}">${r.sc}</td><td class="num" data-l="${t('level')}"><span class="tag ${r.lv === 'C1' || r.lv === 'B2' ? 't-ok' : r.lv === 'B1' ? 't-blue' : 't-n'}">${r.lv}</span></td>`}
@@ -156,7 +156,7 @@ let PF = 'all';
 V.payments = () => {
   const due = dues(MONTH), need = due.reduce((a, x) => a + x.need, 0), got = due.reduce((a, x) => a + Math.min(x.got, x.need), 0), pct = need ? Math.round(got / need * 100) : 0;
   const list = due.filter((x) => PF === 'all' || x.st === PF).sort((a, b) => b.left - a.left || a.s.name.localeCompare(b.s.name));
-  return `<section><p class="lead">${t('payTitle', { m: monthName(MONTH).toLowerCase() })}</p><p class="sub">${fmt(got)} / ${fmt(need)} ${t('sum')} · ${pct}% ${t('paidPct')}</p></section>
+  return `<section><p class="lead">${t('payTitle', { m: L === 'en' ? monthName(MONTH) : monthName(MONTH).toLowerCase() })}</p><p class="sub">${fmt(got)} / ${fmt(need)} ${t('sum')} · ${pct}% ${t('paidPct')}</p></section>
   <div class="money"><i style="width:${pct}%;background:var(--ok)"></i><i style="width:${100 - pct}%;background:var(--brick)"></i></div>
   <div class="kpis"><div class="kpi"><b>${mln(need)}</b><span>${t('expected')}</span></div><div class="kpi"><b>${mln(got)}</b><span>${t('collected')}</span></div><div class="kpi alert"><b>${mln(need - got)}</b><span>${t('left')} · ${due.filter((x) => x.left > 0).length}</span></div></div>
   <div class="bar"><div class="chips" style="flex:1">${[['all', t('all')], ['unpaid', t('unpaid')], ['partial', t('partial')], ['paid', t('paid')]].map(([k, l]) => `<button class="chip ${PF === k ? 'on' : ''}" data-pf="${k}">${l}</button>`).join('')}</div><button class="btn" id="remindAll">${t('remindAll')}</button></div>
@@ -168,7 +168,7 @@ V.payments = () => {
 const STAGES = ['new', 'call', 'trial', 'won', 'lost'];
 V.leads = () => `<div class="bar"><p class="lead" style="flex:1;font-size:clamp(22px,2.6vw,30px)">${t('leadTitle', { n: D.leads.length, c: D.leads.filter((l) => l.stage === 'won').length })}</p><button class="btn p" id="addLead">+ ${t('addLead')}</button></div>
   <div class="kan">${STAGES.map((st) => { const items = D.leads.filter((l) => l.stage === st);
-    return `<div class="col"><h3><span>${t('st_' + st)}</span><span class="tag t-n">${items.length}</span></h3>${items.map((l) => `<div class="card"><b>${esc(l.name)}</b><span class="muted">${esc(cName(l.course))} · ${esc(l.source)} · ${l.ago ? l.ago + ' ' + t('daysAgo') : t('todayW')}</span><span class="muted">${esc(l.phone)}</span>
+    return `<div class="col"><h3><span>${t('st_' + st)}</span><span class="tag t-n">${items.length}</span></h3>${items.map((l) => `<div class="card"><b>${esc(l.name)}</b><span class="muted">${esc(cName(l.course))} · ${esc(l.source)} · ${l.ago ? (l.ago === 1 ? t('yesterday') : pl(l.ago, 'daysAgo')) : t('todayW')}</span><span class="muted">${esc(l.phone)}</span>
     <div class="bar">${st !== 'new' ? `<button class="btn sm" data-lm="${l.id}|-1" aria-label="${t('back')}">←</button>` : ''}${st !== 'won' && st !== 'lost' ? `<button class="btn sm" data-lm="${l.id}|1" style="flex:1">${t('move')} →</button>` : ''}${st === 'trial' ? `<button class="btn sm" data-lm="${l.id}|lost">${t('st_lost')}</button>` : ''}${st === 'won' && !l.sid ? `<button class="btn sm p" data-tost="${l.id}" style="flex:1">${t('toStudent')}</button>` : ''}${st === 'won' && l.sid && S(l.sid) ? `<button class="btn sm" data-st="${l.sid}" style="flex:1">${t('profile')} →</button>` : ''}</div></div>`).join('')}</div>`; }).join('')}</div>`;
 
 let SD = null;
@@ -176,7 +176,7 @@ V.schedule = () => {
   if (SD === null) SD = Math.min(wd(TODAY), 5);
   const d = ago(wd(TODAY) - SD), gs = myGroups().filter((g) => lessonDay(g, d)).sort((a, b) => a.time.localeCompare(b.time)), times = [...new Set(gs.map((g) => g.time))];
   return `<div class="chips">${t('week').slice(0, 6).map((w, i) => `<button class="chip ${i === SD ? 'on' : ''}" data-sd="${i}">${w} ${ago(wd(TODAY) - i).getDate()}</button>`).join('')}</div>
-  <div class="panel">${times.length ? times.map((tm) => `<div class="slot"><span class="time">${tm}</span><div class="lessons">${gs.filter((g) => g.time === tm).map((g) => `<div class="les" style="border-left-color:${COLORS[D.groups.indexOf(g) % COLORS.length]}"><b>${esc(g.name)}</b><span class="muted">${esc(tName(g.teacher))}${roomTxt(g)} · ${g.ids.length} ${t('studentsN')}</span></div>`).join('')}</div></div>`).join('') : `<p class="empty">${t('noLessons')}</p>`}</div>`;
+  <div class="panel">${times.length ? times.map((tm) => `<div class="slot"><span class="time">${tm}</span><div class="lessons">${gs.filter((g) => g.time === tm).map((g) => `<div class="les" style="border-left-color:${COLORS[D.groups.indexOf(g) % COLORS.length]}"><b>${esc(g.name)}</b><span class="muted">${esc(tName(g.teacher))}${roomTxt(g)} · ${pl(g.ids.length, 'studentsN')}</span></div>`).join('')}</div></div>`).join('') : `<p class="empty">${t('noLessons')}</p>`}</div>`;
 };
 
 V.teachers = () => !D.teachers.length ? noGroups() : `<div class="grid3">${D.teachers.map((x) => {
@@ -241,9 +241,9 @@ V.parent = () => {
 let MT = 'course';
 V.manage = () => {
   const tabs = [['course', t('courses'), D.courses.length], ['teacher', t('teachers'), D.teachers.length], ['group', t('groups'), D.groups.length]];
-  const list = MT === 'course' ? D.courses.map((c) => ({ id: c.id, a: c.name, b: `${fmt(c.price)} ${t('sum')} · ${D.groups.filter((g) => g.course === c.id).length} ${t('groups').toLowerCase()}` }))
+  const list = MT === 'course' ? D.courses.map((c) => ({ id: c.id, a: c.name, b: `${fmt(c.price)} ${t('sum')} · ${pl(D.groups.filter((g) => g.course === c.id).length, 'groupsN')}` }))
     : MT === 'teacher' ? D.teachers.map((x) => ({ id: x.id, a: x.name, b: [x.subject, x.phone, Math.round((x.share || 0) * 100) + '% ' + t('share')].filter(Boolean).join(' · ') }))
-    : D.groups.map((g) => ({ id: g.id, a: g.name, b: `${cName(g.course)} · ${tName(g.teacher)} · ${daysTxt(g)} ${g.time}${roomTxt(g)} · ${g.ids.length} ${t('studentsN')}` }));
+    : D.groups.map((g) => ({ id: g.id, a: g.name, b: `${cName(g.course)} · ${tName(g.teacher)} · ${daysTxt(g)} ${g.time}${roomTxt(g)} · ${pl(g.ids.length, 'studentsN')}` }));
   const addKey = { course: 'addCourse', teacher: 'addTeacher', group: 'addGroup' }[MT];
   const blocked = MT === 'group' && (!D.courses.length || !D.teachers.length);
   return `${setupCard()}<div class="seg" style="justify-self:start">${tabs.map(([k, l, n]) => `<button class="${MT === k ? 'on' : ''}" data-mt="${k}">${l} · ${n}</button>`).join('')}</div>

@@ -62,3 +62,20 @@ Object.assign(W.en, {
   upload: 'Upload this device’s data to the cloud', uploaded: 'Uploaded to the cloud', cloudLogin: 'Staff sign-in', loading: 'Loading…',
   click: 'Click', payme: 'Payme', save2: 'Save', saveChanges: 'Save changes', must: 'Required field'
 });
+
+/* counts with the right word form: 1 ученик / 2 ученика / 5 учеников; 1 student / 2 students */
+const PL = {
+  studentsN: { ru: ['ученик', 'ученика', 'учеников'], en: ['student', 'students'], uz: ['o‘quvchi'] },
+  participants: { ru: ['участник', 'участника', 'участников'], en: ['took part', 'took part'], uz: ['kishi qatnashdi'] },
+  daysAgo: { ru: ['день назад', 'дня назад', 'дней назад'], en: ['day ago', 'days ago'], uz: ['kun oldin'] },
+  groupsN: { ru: ['группа', 'группы', 'групп'], en: ['group', 'groups'], uz: ['guruh'] }
+};
+function pl(n, k) {
+  const f = (PL[k] || {})[L]; if (!f) return n + ' ' + t(k);
+  if (L === 'ru') { const a = Math.abs(n) % 100, b = a % 10; return n + ' ' + (a > 10 && a < 20 ? f[2] : b === 1 ? f[0] : b >= 2 && b <= 4 ? f[1] : f[2]); }
+  if (L === 'en') return n + ' ' + (n === 1 ? f[0] : f[1]);
+  return n + ' ' + f[0];
+}
+Object.assign(W.uz, { yesterday: 'kecha', leadTitle: '{n} ta so‘rov, {c} tasi o‘qishga yozildi', noDebts: 'Qarzdorlar yo‘q', payTitle: '{m} oyi to‘lovlari' });
+Object.assign(W.ru, { yesterday: 'вчера', leadTitle: 'Заявок: {n}, записались: {c}', noDebts: 'Должников нет', payTitle: 'Оплаты за {m}' });
+Object.assign(W.en, { yesterday: 'yesterday', leadTitle: 'Enquiries: {n} · enrolled: {c}', noDebts: 'No one owes anything', payTitle: '{m} payments' });
